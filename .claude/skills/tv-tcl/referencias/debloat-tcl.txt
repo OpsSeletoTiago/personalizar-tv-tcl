@@ -1,0 +1,61 @@
+# Catálogo de pacotes que podem ser DESATIVADOS em TVs TCL com Google TV (testado em TCL G15 "Smart TV Pro",
+# Realtek rtd6748, e TCL 40S5K, MediaTek MT9221, ambas Google TV 14). Desativar, nunca desinstalar.
+# Só aplique os que existem na TV e com o OK do dono, grupo a grupo. A lista do que NUNCA desativar está no SKILL.md.
+#
+# Desfazer qualquer um: adb shell pm enable <pacote>
+
+## Rastreio e análise (recomendado desativar)
+com.tcl.logkit                         # coleta e envio de registros da TCL
+com.tcl.usercenter                     # pedidos de login na conta TCL
+com.google.android.feedback
+com.android.tv.feedbackconsent
+
+## Conteúdo patrocinado, propaganda e instalações automáticas (recomendado desativar)
+com.tcl.waterfall.overseas             # TCL Channel / feed de conteúdo
+com.tcl.channelplus                    # canais TCL Live gratuitos com propaganda
+com.tcl.tv.tclhome_passive             # empurra conteúdo da TCL para a tela inicial ao ligar
+com.tcl.partnercustomizer              # aba da TCL na tela do Google TV
+com.tcl.interactive                    # serviço TIAS da TCL em segundo plano
+com.tcl.messagebox                     # mensagens e promoções da TCL
+android.autoinstalls.config.google.gtvpai   # instala apps de parceiros sem pedir
+com.google.android.partnersetup
+
+## Modo loja / hotel (recomendado desativar)
+com.tcl.exhibit
+com.tcl.esticker
+com.tcl.hotelmenu
+fusion.android.tv.demo
+
+## Extras da TCL e do Google (desativar se o dono não usa)
+com.tcl.guard                          # "limpador de memória" TGuard
+com.tcl.ocean.instructions             # manual eletrônico
+com.tcl.repairguide
+com.tcl.gamebar                        # sobreposição do modo jogo (manter se usa videogame)
+com.tcl.UpdatePeripheral               # atualiza soundbar TCL (manter se tem soundbar TCL)
+com.tcl.t_solo                         # T-Solo "ouvir sozinho"
+com.tcl.magiconnectfree                # MagiConnect / T-Cast
+com.tcl.browser                        # BrowseHere, o navegador da TCL
+com.google.android.marvin.talkback     # leitor de tela (manter se alguém da casa usa)
+com.google.android.play.games
+
+## Voz (só se o dono NÃO usa o botão de microfone)
+com.google.android.katniss             # Google Assistente; sem ele o botão de microfone para de funcionar
+
+## Streaming e vídeo que vieram na TV (só os que o dono disser que não usa)
+com.google.android.youtube.tv
+com.google.android.youtube.tvmusic
+com.netflix.ninja
+com.netflix.tokenmanager
+com.amazon.amazonvideo.livingroom      # Prime Video
+com.disney.disneyplus
+com.globo.globotv                      # Globoplay
+com.wbd.stream                         # Max
+com.cbs.ca                             # Paramount+
+br.com.claro.now.smarttvclient         # Claro tv+
+com.apple.atve.androidtv.appletv       # Apple TV
+com.mercadolibre.android.mplay_tv      # Mercado Play
+com.google.android.videos              # Google TV / Play Filmes
+
+## Mídia USB (só se o dono não assiste nada por pen drive)
+# com.mediatek.wwtv.mediaplayer       # em TVs MediaTek; algumas ferramentas confundem com entrada de TV, mas não é
+# com.tcl.ui_mediaCenter              # em TVs Realtek

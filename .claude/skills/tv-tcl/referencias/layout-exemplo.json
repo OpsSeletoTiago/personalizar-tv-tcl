@@ -1,0 +1,29 @@
+{
+  "primeira_fileira": [
+    "com.netflix.ninja",
+    "com.google.android.youtube.tv",
+    "com.disney.disneyplus",
+    "com.wbd.stream",
+    "com.globo.globotv",
+    "com.amazon.amazonvideo.livingroom"
+  ],
+  "pastas": {
+    "Streaming": [
+      "com.apple.atve.androidtv.appletv",
+      "com.cbs.ca",
+      "com.crunchyroll.crunchyroid",
+      "br.com.claro.now.smarttvclient",
+      "com.mercadolibre.android.mplay_tv",
+      "tv.twitch.android.app",
+      "com.google.android.youtube.tvmusic"
+    ],
+    "Jogos": [],
+    "Ferramentas": [
+      "com.android.vending",
+      "com.android.tv.settings",
+      "com.tcl.tv",
+      "com.tcl.ui_mediaCenter",
+      "com.google.android.apps.tv.launcherx"
+    ]
+  }
+}
