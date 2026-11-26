@@ -10,6 +10,35 @@ uma etapa por vez, e mostre o que vai fazer antes de fazer. Rode você mesmo os 
 precisa mexer na TV quando você pedir (ligar a depuração, aceitar o aviso, ler um endereço na tela) e escolher o que
 quer.
 
+## Roteiro da conversa (siga nesta ordem)
+
+O dono não deve precisar pedir nada: você conduz. Ele participa só nos momentos abaixo; no resto, você trabalha
+sozinho e dá notícias curtas (uma linha por etapa concluída). Quando a ferramenta de perguntas com opções existir
+(AskUserQuestion), use-a para as escolhas.
+
+1. **Abertura** (uma mensagem): diga em três linhas o que vai acontecer e que leva uns 30 a 40 minutos. Comece já a
+   etapa 0 enquanto ele vai até a TV.
+2. **Depuração** (etapa 1): mande o passo a passo numerado para a TV e peça só "me avise quando ligar". Ache o IP
+   sozinho. Peça para ele aceitar o aviso "Permitir depuração?" marcando "Sempre permitir".
+3. **Backup e raio-x** (etapas 2 e 3): sem perguntas.
+4. **Cardápio**: todas as escolhas de uma vez, numa mensagem só:
+   - **Limpeza**: lista numerada, em grupos, com a sua recomendação em cada item. "Responda **ok** para seguir a
+     recomendação, ou diga os números que quer manter."
+   - **Apps que ele instalou**: lista com os nomes; "quer remover algum?".
+   - **Nome da TV** (sugira um, como "TV Sala").
+   - **Tela inicial estilo Apple TV, em português?** Uma linha sobre o que muda; o Chromecast continua.
+   - Se sim: **primeira fileira** (sugira os apps de streaming que ele vai manter) e **pastas** (sugira Streaming,
+     Jogos e Ferramentas com os apps desta TV).
+   - **Porta-retrato com fotos da família?** Se sim: "arraste para esta janela a pasta com as fotos" (arrastar uma
+     pasta para o Claude Code cola o caminho). No Mac, fotos do app Fotos: selecionar, depois Arquivo → Exportar
+     para uma pasta.
+5. **Execução** (etapas 4 a 7): faça tudo sem parar. Só interrompa se:
+   - não conseguir ler sozinho o endereço do Aerial (etapa 6): aí peça para ele abrir Central de Controle →
+     Personalizar;
+   - achar prints com texto entre as fotos (etapa 7): mostre quais e pergunte numa pergunta só "recorto ou tiro?".
+6. **Reinício e conferência** (etapa 8): peça o OK para reiniciar e para ele dizer o que aparece na TV.
+7. **Fechamento**: resumo curto do que mudou e de como desfazer, e o pedido para desligar a depuração.
+
 ## Regras que valem o tempo todo
 
 1. **Backup antes de mudar qualquer coisa** (etapa 2). Sem backup, não continue.
@@ -59,10 +88,15 @@ Quem estiver na frente da TV faz isto (o amigo que mandou esta skill costuma aju
    (aparece "Agora você é um desenvolvedor").
 2. Voltar → Sistema → **Opções do desenvolvedor** → ligar **Depuração USB** (em algumas TCL o nome é "Depuração ADB"
    ou "Depuração pela rede").
-3. Ver o IP da TV: Configurações → Rede e Internet → a rede Wi-Fi conectada → Endereço IP. O PC precisa estar na
-   mesma rede.
+3. O computador precisa estar no mesmo Wi-Fi da TV.
 
-No PC: `adb connect <IP>:5555`. Na TV aparece **"Permitir depuração?"**: peça para marcar **"Sempre permitir deste
+Ache o IP sozinho: pegue a rede do computador (Mac: `ipconfig getifaddr en0`; Windows: `ipconfig`) e procure, em
+paralelo, quem responde na porta 5555 nos 254 endereços dela (Mac: `nc -z -G 1 <ip> 5555`; Windows:
+`Test-NetConnection <ip> -Port 5555` ou um script). Isso só testa a porta e não faz aparecer aviso em TV nenhuma.
+Achou mais de um: conecte em cada e fique com o que tem `getprop ro.product.manufacturer` = TCL. Só peça o IP ao
+dono se não achar (Configurações → Rede e Internet → a rede conectada → Endereço IP).
+
+Conecte: `adb connect <IP>:5555`. Na TV aparece **"Permitir depuração?"**: peça para marcar **"Sempre permitir deste
 computador"** e apertar **OK**. Confira com `adb devices` (tem que aparecer `device`, não `unauthorized`).
 
 Se `adb connect` recusar a conexão e as Opções do desenvolvedor tiverem **Depuração sem fio**: ligue-a, entre em
@@ -106,7 +140,7 @@ Mostre ao dono uma lista curta, em grupos, com o que cada coisa é:
 - **Assistente de voz** (`com.google.android.katniss`): pergunte se usa o botão de microfone do controle.
 - **Apps que ele instalou**: só liste; remova só os que ele pedir pelo nome.
 
-Espere o OK antes da etapa 4.
+Isso tudo vai no **Cardápio** do roteiro. Espere as respostas antes da etapa 4.
 
 ## Etapa 4: aplicar a limpeza
 
@@ -149,8 +183,15 @@ Verificar:
   `adb shell "dumpsys window | grep mCurrentFocus"`: tem que aparecer `app.orchard.tv`. Tire uma captura.
 
 Organizar pastas e a primeira fileira, pela página do próprio Aerial (funciona mesmo com a depuração desligada):
-1. Na TV: Central de Controle do Aerial → **Personalizar**. Embaixo do QR code aparece um endereço como
-   `http://<IP>:8790/<código>`. Peça para o dono ler esse endereço.
+1. Pegue o endereço da página, `http://<IP>:8790/<código>`, que aparece embaixo do QR code em Central de Controle →
+   **Personalizar**. O código só existe dentro do Aerial, então leia da tela:
+   - Home (`input keyevent KEYCODE_HOME`), espere 2 s, `input keyevent KEYCODE_DPAD_UP` (vai para a pílula de status
+     no topo) e `input keyevent KEYCODE_MENU` (abre a Central de Controle).
+   - `uiautomator dump /sdcard/ui.xml` e `cat`: ache o texto "Personalizar", toque no centro dele
+     (`input tap x y`), espere 2 s e faça outro dump. O endereço é o texto com `:8790/`. Se não estiver no dump, tire
+     uma captura de tela e leia a imagem.
+   - Não deu em duas tentativas: peça para o dono abrir Central de Controle → Personalizar e leia você a captura.
+   - No fim, `input keyevent KEYCODE_BACK` até voltar à tela inicial.
 2. Veja os apps que existem: `<python> -I <skill>/scripts/configurar-aerial.py <endereço> --listar`.
 3. Monte um `layout.json` na pasta de trabalho a partir de `<skill>/referencias/layout-exemplo.json`, só com os apps
    desta TV e na ordem que o dono quiser.
@@ -164,8 +205,9 @@ desta é outra. Isso é esperado; não há o que consertar.
 ## Etapa 7: porta-retrato com fotos da família (opcional, precisa da etapa 6)
 
 1. O dono põe as fotos numa pasta (por exemplo, `~/TV-TCL/fotos`).
-2. Antes de enviar, olhe as fotos com ele. Prints de Instagram ou WhatsApp com texto, figurinha ou nome de usuário:
-   recorte ou tire da pasta. Para recortar, copie `<skill>/scripts/gerar-porta-retrato.py` para a pasta de trabalho e
+2. Antes de enviar, abra e olhe você mesmo cada foto (se forem muitas, gere miniaturas antes). Prints de Instagram
+   ou WhatsApp com legenda, figurinha ou nome de usuário: mostre quais são e pergunte, numa pergunta só, se recorta
+   ou tira. Nunca copie as fotos para fora do computador dele, a não ser para a TV. Para recortar, copie `<skill>/scripts/gerar-porta-retrato.py` para a pasta de trabalho e
    preencha a tabela `CROPS` (frações de 0 a 1: esquerda, topo, direita, base).
 3. Gere as versões 1920x1080 (foto em pé vira um quadro sobre o fundo desfocado, sem cortar ninguém):
    `<python> -I <skill>/scripts/gerar-porta-retrato.py <pasta das fotos> <pasta de saída>` (ou a cópia com recortes). Abra uma ou duas para conferir.

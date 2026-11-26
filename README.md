@@ -9,10 +9,23 @@ Abra o Claude Code e cole esta mensagem:
 
 > Baixe https://github.com/OpsSeletoTiago/personalizar-tv-tcl e siga a skill tv-tcl de lá para personalizar minha TV TCL.
 
-Daí em diante é conversa. Ele vai pedir para você:
-- deixar o computador e a TV **no mesmo Wi-Fi**;
-- ligar a **depuração** na TV e aceitar um aviso na tela (ele explica onde fica, passo a passo);
-- **escolher** os apps que quer manter ou tirar, e se quer uma tela inicial nova.
+Daí em diante ele conduz. Você só participa nestes momentos (uns 30 a 40 minutos no total):
+
+1. **Na TV**: ligar a depuração seguindo o passo a passo que ele manda, e aceitar o aviso "Permitir depuração?"
+   marcando **Sempre permitir**. O computador precisa estar no mesmo Wi-Fi; o IP da TV ele acha sozinho.
+2. **Uma rodada de escolhas**, numa mensagem só:
+   - quais apps tirar (ele mostra a lista com recomendação; responder **ok** aceita tudo);
+   - nome da TV;
+   - se quer a tela inicial estilo Apple TV e quais apps ficam na primeira fileira e nas pastas;
+   - se quer porta-retrato: aí é só **arrastar a pasta de fotos** para a janela do Claude Code.
+3. **Se ele achar prints com texto entre as fotos**, pergunta se recorta ou tira.
+4. **Reiniciar a TV**: ele pede o OK e pergunta o que apareceu na tela.
+5. **No fim**: desligar a depuração na TV.
+
+Backup, limpeza, instalação, pastas, fotos e conferência ele faz sozinho.
+
+Dica: quando o Claude Code pedir permissão para rodar um comando (como o `adb`), escolha a opção de **não perguntar
+de novo** para aquele comando. Assim ele não te interrompe a cada passo.
 
 ## O que dá para fazer
 
