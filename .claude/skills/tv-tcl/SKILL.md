@@ -90,11 +90,13 @@ Quem estiver na frente da TV faz isto (o amigo que mandou esta skill costuma aju
    ou "Depuração pela rede").
 3. O computador precisa estar no mesmo Wi-Fi da TV.
 
-Ache o IP sozinho: pegue a rede do computador (Mac: `ipconfig getifaddr en0`; Windows: `ipconfig`) e procure, em
-paralelo, quem responde na porta 5555 nos 254 endereços dela (Mac: `nc -z -G 1 <ip> 5555`; Windows:
-`Test-NetConnection <ip> -Port 5555` ou um script). Isso só testa a porta e não faz aparecer aviso em TV nenhuma.
-Achou mais de um: conecte em cada e fique com o que tem `getprop ro.product.manufacturer` = TCL. Só peça o IP ao
-dono se não achar (Configurações → Rede e Internet → a rede conectada → Endereço IP).
+Ache a TV sozinho com `python3 -I <skill>/scripts/achar-tv.py` (no Windows, `python`). Ele varre a rede do
+computador e mostra cada TV com o **nome** dela (pelo Chromecast, porta 8008, que responde mesmo antes da depuração)
+e se a depuração (porta 5555) já está aberta. Rode-o logo no começo para saber qual é a TV, e depois com
+`--esperar` enquanto o dono liga a depuração: ele volta quando a porta abrir. Isso só testa portas e não faz
+aparecer aviso em TV nenhuma. Mais de uma TV: pergunte ao dono qual nome é a dele. Sem Python ou sem resultado:
+varra a porta 5555 com as ferramentas do sistema (Mac: `nc -z -G 1 <ip> 5555` em paralelo) ou peça o IP
+(Configurações → Rede e Internet → a rede conectada → Endereço IP).
 
 Conecte: `adb connect <IP>:5555`. Na TV aparece **"Permitir depuração?"**: peça para marcar **"Sempre permitir deste
 computador"** e apertar **OK**. Confira com `adb devices` (tem que aparecer `device`, não `unauthorized`).
@@ -223,6 +225,53 @@ desta é outra. Isso é esperado; não há o que consertar.
    aplicado), o que foi instalado, o endereço da página do Aerial e a tabela "Desfazer" abaixo.
 3. Peça para o dono **desligar a Depuração USB** no fim (Opções do desenvolvedor). Com ela ligada, qualquer aparelho
    da rede pode tentar se conectar à TV.
+
+## Quando algo não sair como está escrito
+
+Os comandos desta skill funcionaram numa TCL G15 (Realtek) e em quatro TCL 40S5K (MediaTek), a partir de um PC com
+Windows. A TV e o computador do dono podem ser diferentes. Trate cada etapa como **objetivo + conferência**: o jeito de
+chegar lá você pode mudar; o objetivo, a conferência e as "Regras que valem o tempo todo" não.
+
+| Etapa | Objetivo | Como conferir |
+|---|---|---|
+| 0 | `adb` e `<python>` funcionando | `adb version`; `<python> -c "import PIL"` |
+| 1 | conexão autorizada com a TV | `adb devices` mostra `device` |
+| 2 | estado original guardado | arquivos do backup não vazios |
+| 4 | apps combinados desativados, TV normal | `pm list packages -d` + captura da tela inicial |
+| 6 | Home leva ao Aerial | `dumpsys window | grep mCurrentFocus` mostra `app.orchard.tv` |
+| 7 | fotos no papel de parede e no descanso | `GET /api/state` lista as fotos; captura da tela |
+| 8 | TV volta bem depois de reiniciar | o dono confirma; Chromecast aparece no celular |
+
+Como adaptar:
+1. Leia a mensagem de erro inteira antes de mudar de caminho. Uma coisa por vez; confira depois de cada mudança.
+2. Procure a causa, não um atalho: menu com outro nome, comando que não existe nessa versão, pacote com outro nome.
+   Use `adb shell cmd package list packages`, `dumpsys`, `uiautomator dump` e capturas de tela para ver o que a TV
+   realmente tem.
+3. Pode escrever seus próprios scripts na pasta de trabalho (nunca dentro de `<skill>`). Para o Aerial,
+   `<skill>/referencias/aerial-api.md` tem a página de configuração e as opções pelo ADB.
+4. Para a limpeza: um pacote que não está no catálogo só entra se você souber o que ele faz (nome, `dumpsys package`,
+   o que aparece na tela) e o dono concordar. Aplique em grupos e confira a TV entre um grupo e outro; se algo
+   quebrar, reative o último grupo inteiro (`pm enable`) e vá achando o culpado.
+5. Duas tentativas sem avanço na mesma coisa: pare, explique ao dono em uma frase e proponha uma alternativa
+   (pular aquela parte, ou ele fazer um passo na TV), em vez de insistir.
+6. Anote cada adaptação em `melhorias-para-a-skill.md` na pasta de trabalho: o que falhou, a mensagem de erro, o
+   modelo da TV, o sistema do computador e o que resolveu. Ao terminar, diga ao dono que ele pode mandar esse arquivo
+   para quem passou a skill, para ela ficar melhor.
+
+Coisas já conhecidas:
+- **Mac**: o primeiro `python3` ou `git` pode abrir o pedido de instalar as "ferramentas de linha de comando": aceite
+  e repita. O Python do sistema (Homebrew) recusa `pip install` fora de um ambiente: use o venv da etapa 0.
+  `platform-tools` baixado pelo navegador pode ser bloqueado pelo Gatekeeper:
+  `xattr -dr com.apple.quarantine ~/TV-TCL/platform-tools` (baixado com `curl` não é).
+- **Windows**: no PowerShell, um `$` dentro de texto entre aspas duplas vira variável; use aspas simples.
+- **Nome do menu** na TV: "Depuração USB", "Depuração ADB", "Depuração pela rede" ou só "Depuração sem fio" (pareamento
+  com código, etapa 1). Sem nenhuma dessas, algumas TCL só liberam com um cabo USB-A/USB-A ligado ao computador uma
+  vez, seguido de `adb tcpip 5555`. Notas por modelo: `docs/devices/` em https://github.com/pengchujin/aerial-tv
+- **Pacotes**: os nomes mudam entre modelos (Realtek usa `com.realtek.*` e `com.tcl.ui_mediaCenter`; MediaTek usa
+  `com.mediatek.*`). Algumas ferramentas confundem o player USB da MediaTek (`com.mediatek.wwtv.mediaplayer`) com
+  entrada de TV; ele não é.
+- **Página do Aerial** não responde: o Aerial precisa estar aberto (aperte Home) e a TV e o computador na mesma rede.
+  O IP da TV pode mudar quando ela reinicia: rode `achar-tv.py` de novo.
 
 ## Desfazer
 
